@@ -1,1 +1,6 @@
 .build/
+OFDQuickLook.qlgenerator/
+*.app/
+*.png
+*.jpg
+.DS_Store
