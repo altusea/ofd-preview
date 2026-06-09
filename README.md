@@ -1,93 +1,76 @@
-# OFD Quick Look Plugin
+# OFD Preview for macOS
 
-macOS Quick Look 插件，支持直接在 Finder 中预览 OFD 格式的中国电子发票。
+macOS 上预览 OFD 格式（中国电子发票标准）的工具集。
 
-## 功能
+## 项目组成
 
-- ✅ Finder 空格键快速预览 OFD 文件
-- ✅ 生成缩略图显示
-- ✅ 支持多页 OFD 文档
-- ✅ 渲染文字内容（包括中文字体映射）
-- ✅ 渲染内嵌图片（印章、二维码等）
-- ✅ 自动字体回退（SimSun → STSongti-SC 等）
+### 1. `ofd2png` - CLI 转换工具
 
-## 系统要求
-
-- macOS 12.0+
-- Xcode Command Line Tools (for Swift 5.9+)
-
-## 安装
-
-### 用户级安装（推荐）
-
-```bash
-make install
-```
-
-### 系统级安装
-
-```bash
-make install-system
-```
-
-### 手动安装
-
-```bash
-make bundle
-cp -R OFDQuickLook.qlgenerator ~/Library/QuickLook/
-qlmanage -r
-```
-
-## 验证
-
-```bash
-# 查看插件是否被加载
-qlmanage -m plugins | grep -i ofd
-
-# 测试预览
-qlmanage -p /path/to/your-file.ofd
-
-# 测试缩略图
-qlmanage -t /path/to/your-file.ofd
-```
-
-安装后可能需要重启 Finder：
-
-```bash
-killall Finder && open /System/Library/CoreServices/Finder.app
-```
-
-## 开发
+将 OFD 文件转换为 PNG 图片：
 
 ```bash
 # 构建
 make build
 
-# 打包 bundle
-make bundle
+# 使用
+swift run ofd2png input.ofd [output.png]
 
-# 清理
-make clean
+# 或安装后使用
+make cli        # 安装到 /usr/local/bin
+ofd2png invoice.ofd invoice.png
 ```
 
-## 工作原理
+### 2. `OFDQuickLook` - 核心解析/渲染库
 
-1. **解析 OFD 容器**：OFD 文件本质是一个 ZIP 包，包含 XML 结构和资源文件
-2. **提取 XML**：解析 `OFD.xml`、`Document.xml`、页面 `Content.xml`
-3. **字体映射**：将 OFD 中的字体（宋体、黑体等）映射到 macOS 系统字体
-4. **渲染**：使用 CoreGraphics + CoreText 将页面渲染为 PNG 图像
-5. **预览**：通过 Quick Look API 返回预览图像
+Swift 动态库，提供 OFD 文件的完整解析和渲染能力：
 
-## OFD 格式说明
+- ZIP 容器解析
+- OFD XML 结构解析（OFD.xml / Document.xml / Content.xml）
+- 中文字体自动映射（SimSun → STSongti-SC 等）
+- 多页文档渲染
+- 内嵌图片支持（印章、二维码等）
 
-OFD (Open Fixed-layout Document) 是中国国家标准（GB/T 33190-2016）规定的版式文档格式，广泛用于电子发票、电子证照等领域。
+### 3. Quick Look 插件（遗留，macOS 12-13）
 
-## 限制
+构建传统 `.qlgenerator` 格式：
 
-- 目前不支持矢量图形（路径）的完整渲染
-- 复杂的图文混排可能有偏差
-- 不支持加密的 OFD 文件
-- 渲染性能取决于文档复杂度
+```bash
+make bundle      # 构建插件
+make install-user # 安装 (macOS 12-13)
+```
+
+> ⚠️ **注意**：Apple 自 macOS 12 起已弃用 `.qlgenerator` API。
+> 在 macOS 14+ 上，推荐使用 `.appex` Preview Extension 方式。
+> macOS 26.5+ 已内置 OFD 支持（`public.ofd` UTI + ImageKit OFD 预览扩展）。
+
+## 系统要求
+
+- macOS 12.0+
+- Xcode 15.0+（Swift 5.9+）
+
+## 开发说明
+
+```
+Sources/
+├── OFDQuickLook/        # 核心库
+│   ├── OFDModels.swift   # 数据模型
+│   ├── OFDParser.swift   # OFD/ZIP 解析器
+│   ├── OFDRenderer.swift # CoreGraphics 渲染器
+│   └── EntryPoint.swift  # Quick Look C 入口 (legacy)
+└── ofd2png/              # CLI 工具
+    └── main.swift
+```
+
+## 关于 macOS 原生 OFD 支持
+
+macOS 26.5 (Sequoia) 已内置 OFD 预览支持：
+
+- **UTI**: `public.ofd`（"Open Fixed-layout Document"，CoreTypes 系统类型）
+- **预览扩展**: `/System/Library/Frameworks/Quartz.framework/.../OFD_Preview.appex`
+- **缩略图扩展**: `/System/Library/Frameworks/Quartz.framework/.../OFD_Thumbnail.appex`
+
+如果系统原生支持满足需求，则无需安装本插件。
+本项目的核心价值在于提供可自定义的 OFD 解析/渲染引擎。
 
 ## License
 

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>zh_CN</string>
+    <key>CFBundleExecutable</key>
+    <string>OFDQuickLook</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.ofd.quicklook</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>OFD Quick Look</string>
+    <key>CFBundlePackageType</key>
+    <string>QLG</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleDisplayName</key>
+    <string>OFD电子发票预览</string>
+    <key>QLNeedsToBeRunInMainThread</key>
+    <true/>
+    <key>QLPreviewHeight</key>
+    <integer>800</integer>
+    <key>QLSupportsConcurrentRequests</key>
+    <false/>
+    <key>QLThumbnailMinimumSize</key>
+    <dict>
+        <key>width</key>
+        <integer>128</integer>
+        <key>height</key>
+        <integer>128</integer>
+    </dict>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>QLGenerator</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.ofd</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
