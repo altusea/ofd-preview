@@ -74,4 +74,4 @@ macOS 26.5 (Sequoia) 已内置 OFD 预览支持：
 
 ## License
 
-MIT
+GPL-3.0
